@@ -7,6 +7,8 @@ class ModSettingsPopup : public Popup {};
 
 #define SETTING(type, key_name) Mod::get()->getSettingValue<type>(key_name)
 
+namespace geode::utils::string { inline static auto pathToString(auto a) { return a.string(); } };
+
 $on_mod(Loaded) {
     //imgui really
     ImGuiCocos::get().setup();
@@ -20,7 +22,7 @@ $on_mod(Loaded) {
     }) CCFileUtils::get()->addPriorityPath(path.c_str());
 
     //gif file preload
-    auto BACKGROUND_FILE = string::pathToString(SETTING(std::filesystem::path, "BACKGROUND_FILE"));
+    auto BACKGROUND_FILE = string::pathToString(SETTING(asp::fs::Path, "BACKGROUND_FILE"));
     BACKGROUND_FILE = CCFileUtils::get()->fullPathForFilename(BACKGROUND_FILE.c_str(), 0).c_str();
     CCSprite::create(BACKGROUND_FILE.c_str());
 }
@@ -41,7 +43,7 @@ public:
         GameManager::get()->m_loadedBgID = loadedBgID;
         GameManager::get()->m_loadedGroundID = loadedGroundID;
 
-        auto BACKGROUND_FILE = string::pathToString(SETTING(std::filesystem::path, "BACKGROUND_FILE"));
+        auto BACKGROUND_FILE = string::pathToString(SETTING(asp::fs::Path, "BACKGROUND_FILE"));
         BACKGROUND_FILE = CCFileUtils::get()->fullPathForFilename(BACKGROUND_FILE.c_str(), 0).c_str();
 
         CCNodeRGBA* inital_sprite = CCSprite::create(BACKGROUND_FILE.c_str());
@@ -61,7 +63,7 @@ public:
                 ) {
                     if (!parent) return log::error("can't resolve content layer");
                     while (Ref a = parent->getChildByID("sprite"_spr)) a->removeMeAndCleanup();
-                    auto BACKGROUND_FILE = string::pathToString(SETTING(std::filesystem::path, "BACKGROUND_FILE"));
+                    auto BACKGROUND_FILE = string::pathToString(SETTING(asp::fs::Path, "BACKGROUND_FILE"));
                     BACKGROUND_FILE = CCFileUtils::get()->fullPathForFilename(BACKGROUND_FILE.c_str(), 0).c_str();
                     log::info("Creating sprite with {}", BACKGROUND_FILE);
                     if (sprite and !sprite->isRunning()) sprite = CCSprite::create(BACKGROUND_FILE.c_str());
@@ -77,8 +79,8 @@ public:
 
             static Ref<CCNode> listenerTarget;
             static Ref<CCNode> listenerTarget2;
-            if (!listenerTarget) listenForSettingChanges<std::filesystem::path>(
-                "BACKGROUND_FILE", [](std::filesystem::path value) {
+            if (!listenerTarget) listenForSettingChanges<asp::fs::Path>(
+                "BACKGROUND_FILE", [](asp::fs::Path value) {
                     setupSprite(listenerTarget, listenerTarget2);
                     //test
                     unsigned long aaw = 0u;

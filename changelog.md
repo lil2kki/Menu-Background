@@ -1,3 +1,6 @@
+# 1.1.8
+sdk v6
+
 # 1.1.7
 basicly just rebuild for latest changes in gd-imgui-cocos.
 
